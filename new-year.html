@@ -479,7 +479,7 @@
     <div class="intro-card">
       <div class="intro-badge" id="intro-badge">MIDNIGHT GOLD · 2027</div>
       <h2 class="intro-title" id="intro-title">Happy New Year</h2>
-      <p class="intro-recipient" id="intro-recipient">致亲爱的朋友，为你点亮一场璀璨午夜金蓝的 2027 跨年星河</p>
+      <p class="intro-recipient" id="intro-recipient">致亲爱的朋友，为你点亮一只守护 2027 的璀璨午夜小羊</p>
       <button class="btn-open" id="btn-open" type="button">
         <span>✦</span>
         <span>开启新年</span>
@@ -558,7 +558,7 @@
       title: 'Happy New Year',           // 主标题（英文/中文均可）
       year: '2027',                      // 年份（同时会用于 3D 粒子文字造型）
       recipient: '亲爱的朋友',            // 收件人称呼
-      introText: '为你点亮一场璀璨午夜金蓝的 2027 跨年星河', // 开场副标题
+      introText: '为你点亮一只守护 2027 的璀璨午夜小羊', // 开场副标题
       blessingLines: [                   // 贺卡祝福语（每项一行）
         '愿旧岁所有的遗憾与疲惫，随午夜烟火悄然散场，',
         '愿新年的每一道晨光，都带着勇气、幸运与热爱。',
@@ -765,9 +765,9 @@
 
     function getDefaultCameraDistance() {
       const aspect = window.innerWidth / window.innerHeight;
-      if (aspect < 0.65) return 27.0;
-      if (aspect < 0.9) return 23.0;
-      return 18.8;
+      if (aspect < 0.65) return 20.5;
+      if (aspect < 0.9) return 17.0;
+      return 13.6;
     }
 
     // Orbit / camera state
@@ -799,78 +799,33 @@
     let hasStarted = false;
     let hasInteracted = false;
 
-    // Color palette (Champagne Gold, Warm White, Sapphire / Ice Cyan)
+    // Color palette (Warm Cream Wool, Peach Face, Espresso Eyes, Blush Pink, Champagne Gold, Ice Cyan)
     const PALETTE = {
-      goldLight: new THREE.Color('#fff2c6'),
-      gold: new THREE.Color('#ffd98a'),
-      goldRich: new THREE.Color('#f0b354'),
-      warmWhite: new THREE.Color('#fff7e4'),
-      cyanBright: new THREE.Color('#cfeaff'),
-      cyan: new THREE.Color('#7cc8ff'),
-      sapphire: new THREE.Color('#4f8dff')
+      woolWhite: new THREE.Color('#fbf4e6'),
+      woolCream: new THREE.Color('#efe2cc'),
+      woolWarm: new THREE.Color('#dfd0b8'),
+      facePeach: new THREE.Color('#f2d0b4'),
+      faceShade: new THREE.Color('#e3ba98'),
+      earPink: new THREE.Color('#f2b4c0'),
+      blushPink: new THREE.Color('#f292a6'),
+      nosePink: new THREE.Color('#db788f'),
+      eyeDark: new THREE.Color('#231816'),
+      eyeGlint: new THREE.Color('#fffdf8'),
+      smileDark: new THREE.Color('#3b2824'),
+      hoofDark: new THREE.Color('#3a2c29'),
+      goldLight: new THREE.Color('#ffe8b0'),
+      gold: new THREE.Color('#f4c86a'),
+      goldRich: new THREE.Color('#d89c3e'),
+      warmWhite: new THREE.Color('#fff5e0'),
+      cyanBright: new THREE.Color('#bfe3ff'),
+      cyan: new THREE.Color('#6db8f5'),
+      sapphire: new THREE.Color('#4682e8')
     };
 
-    function pickYearColor(edgeFactor) {
-      const c = new THREE.Color();
-      const r = Math.random();
-      if (edgeFactor > 0.65) {
-        c.copy(PALETTE.warmWhite).lerp(PALETTE.goldLight, Math.random() * 0.55);
-      } else if (r < 0.48) {
-        c.copy(PALETTE.gold).lerp(PALETTE.warmWhite, Math.random() * 0.52);
-      } else if (r < 0.78) {
-        c.copy(PALETTE.goldRich).lerp(PALETTE.gold, Math.random() * 0.7);
-      } else {
-        c.copy(PALETTE.goldLight).lerp(PALETTE.cyanBright, Math.random() * 0.42);
-      }
-      return c;
-    }
-
     // ---------------------------------------------------------------------
-    // Helper: Sample 3D Typography Points from Offscreen Canvas
-    // ---------------------------------------------------------------------
-    function sampleYearTextPoints(text) {
-      const off = document.createElement('canvas');
-      off.width = 720;
-      off.height = 240;
-      const ctx = off.getContext('2d');
-      ctx.clearRect(0, 0, off.width, off.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '700 186px "Georgia", "Times New Roman", "PingFang SC", serif';
-      ctx.fillText(text, off.width / 2, off.height / 2 + 4);
-
-      const img = ctx.getImageData(0, 0, off.width, off.height).data;
-      const pts = [];
-      const step = 2;
-      for (let y = 0; y < off.height; y += step) {
-        for (let x = 0; x < off.width; x += step) {
-          const alpha = img[(y * off.width + x) * 4 + 3];
-          if (alpha > 130) {
-            // Detect approximate edge for subtle bright rim highlighting
-            const aL = x >= step ? img[(y * off.width + (x - step)) * 4 + 3] : 0;
-            const aR = x < off.width - step ? img[(y * off.width + (x + step)) * 4 + 3] : 0;
-            const aU = y >= step ? img[((y - step) * off.width + x) * 4 + 3] : 0;
-            const aD = y < off.height - step ? img[((y + step) * off.width + x) * 4 + 3] : 0;
-            const isEdge = (aL < 120 || aR < 120 || aU < 120 || aD < 120) ? 1.0 : 0.0;
-
-            pts.push({
-              x: (x / off.width - 0.5) * 11.4,
-              y: (0.5 - y / off.height) * 3.8 + 0.55,
-              edge: isEdge
-            });
-          }
-        }
-      }
-      return pts;
-    }
-
-    // ---------------------------------------------------------------------
-    // 1. Main 3D Particle Sculpture ("2027" + Firework Halo Sphere & Fountain)
+    // 1. Main 3D Particle Sculpture: Cute Little Sheep (可爱 3D 小羊)
     // ---------------------------------------------------------------------
     const SCULPTURE_COUNT = 13500;
-    const textSamples = sampleYearTextPoints(String(CONFIG.year || '2027'));
-
     const scGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(SCULPTURE_COUNT * 3);
     const scattered = new Float32Array(SCULPTURE_COUNT * 3);
@@ -879,85 +834,11 @@
     const delays = new Float32Array(SCULPTURE_COUNT);
     const twinkleSeeds = new Float32Array(SCULPTURE_COUNT);
 
-    const TEXT_COUNT = textSamples.length > 0 ? 7800 : 0;
-    const FOUNTAIN_COUNT = 3400;
+    let pIdx = 0;
 
-    for (let i = 0; i < SCULPTURE_COUNT; i++) {
-      const i3 = i * 3;
-      let x = 0, y = 0, z = 0;
-      let color;
-      let size = 1.0;
-
-      if (i < TEXT_COUNT) {
-        // Crisp 3D extruded "2027" typography
-        const s = textSamples[Math.floor(Math.random() * textSamples.length)];
-        const jitterX = (Math.random() - 0.5) * 0.055;
-        const jitterY = (Math.random() - 0.5) * 0.055;
-        const depthHalf = s.edge > 0.5 ? 0.52 : 0.42;
-        x = s.x + jitterX;
-        y = s.y + jitterY;
-        z = (Math.random() - 0.5) * depthHalf * 2.0;
-
-        color = pickYearColor(s.edge);
-        size = s.edge > 0.5 ? (1.25 + Math.random() * 1.65) : (0.95 + Math.random() * 1.45);
-      } else if (i < TEXT_COUNT + FOUNTAIN_COUNT) {
-        // Layered firework burst sphere & celebratory fountain arcs behind "2027"
-        const mode = Math.random();
-        if (mode < 0.62) {
-          // Radial firework rays fanning outward from behind the text
-          const rayIdx = Math.floor(Math.random() * 28);
-          const golden = Math.PI * (3 - Math.sqrt(5));
-          const ry = 1 - (rayIdx / 27) * 2;
-          const rRad = Math.sqrt(Math.max(0.0, 1 - ry * ry));
-          const theta = golden * rayIdx;
-          const dirX = Math.cos(theta) * rRad;
-          const dirY = ry;
-          const dirZ = Math.sin(theta) * rRad;
-
-          const u = Math.pow(Math.random(), 0.72);
-          const dist = 2.6 + u * 4.4;
-          x = dirX * dist * 1.18 + (Math.random() - 0.5) * 0.14;
-          y = dirY * dist * 0.88 - u * u * 1.15 + 0.55;
-          z = dirZ * dist * 0.65 - 1.35;
-
-          if (Math.random() < 0.52) {
-            color = PALETTE.gold.clone().lerp(PALETTE.warmWhite, u * 0.65);
-          } else {
-            color = PALETTE.cyan.clone().lerp(PALETTE.cyanBright, u * 0.55);
-          }
-          size = 0.8 + (1 - u * 0.3) * (0.9 + Math.random() * 1.45);
-        } else {
-          // Graceful fountain arcs rising from base and blooming sideways
-          const arm = i % 6;
-          const baseAngle = (arm / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
-          const u = Math.random();
-          const radius = 0.8 + u * 5.8;
-          const archY = -2.6 + Math.sin(u * Math.PI * 0.88) * 5.6 - u * 0.8;
-          x = Math.cos(baseAngle) * radius * 1.05 + (Math.random() - 0.5) * 0.22;
-          y = archY + (Math.random() - 0.5) * 0.22;
-          z = Math.sin(baseAngle) * radius * 0.58 - 1.2 + (Math.random() - 0.5) * 0.22;
-
-          color = Math.random() < 0.62
-            ? PALETTE.goldLight.clone().lerp(PALETTE.goldRich, u * 0.7)
-            : PALETTE.cyan.clone().lerp(PALETTE.sapphire, u * 0.5);
-          size = 0.9 + Math.random() * 1.65;
-        }
-      } else {
-        // Luminous surrounding stardust halo shell
-        const a = Math.random() * Math.PI * 2;
-        const p = Math.acos(2 * Math.random() - 1);
-        const r = 5.4 + Math.random() * 2.8;
-        x = Math.sin(p) * Math.cos(a) * r * 1.22;
-        y = Math.cos(p) * r * 0.72 + 0.45;
-        z = Math.sin(p) * Math.sin(a) * r * 0.55 - 0.5;
-
-        const rCol = Math.random();
-        if (rCol < 0.42) color = PALETTE.gold.clone().lerp(PALETTE.warmWhite, Math.random() * 0.5);
-        else if (rCol < 0.78) color = PALETTE.cyan.clone().lerp(PALETTE.cyanBright, Math.random() * 0.45);
-        else color = PALETTE.sapphire.clone().lerp(PALETTE.cyanBright, 0.35);
-        size = 0.75 + Math.random() * 1.55;
-      }
-
+    function addParticle(x, y, z, color, size, delayMin = 0.0, delaySpan = 0.28) {
+      if (pIdx >= SCULPTURE_COUNT) return;
+      const i3 = pIdx * 3;
       positions[i3] = x;
       positions[i3 + 1] = y;
       positions[i3 + 2] = z;
@@ -965,19 +846,254 @@
       // Scattered midnight nebula position
       const sAngle = Math.random() * Math.PI * 2;
       const sElev = (Math.random() - 0.5) * Math.PI;
-      const sRadius = 7.0 + Math.pow(Math.random(), 0.7) * 14.5;
-      const spiralTwist = sRadius * 0.2;
+      const sRadius = 7.2 + Math.pow(Math.random(), 0.72) * 14.0;
+      const spiralTwist = sRadius * 0.18;
       scattered[i3] = Math.cos(sAngle + spiralTwist) * Math.cos(sElev) * sRadius;
-      scattered[i3 + 1] = Math.sin(sElev) * (sRadius * 0.62) + (Math.random() - 0.5) * 2.2;
+      scattered[i3 + 1] = Math.sin(sElev) * (sRadius * 0.6) + (Math.random() - 0.5) * 2.0;
       scattered[i3 + 2] = Math.sin(sAngle + spiralTwist) * Math.cos(sElev) * sRadius;
 
       colors[i3] = color.r;
       colors[i3 + 1] = color.g;
       colors[i3 + 2] = color.b;
 
-      sizes[i] = size;
-      delays[i] = i < TEXT_COUNT ? Math.random() * 0.28 : (0.1 + Math.random() * 0.3);
-      twinkleSeeds[i] = Math.random() * 100.0;
+      sizes[pIdx] = size;
+      delays[pIdx] = delayMin + Math.random() * delaySpan;
+      twinkleSeeds[pIdx] = Math.random() * 100.0;
+      pIdx++;
+    }
+
+    function randomOnSphereShell(cx, cy, cz, rx, ry, rz, thickness = 0.12) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const scale = 1.0 - Math.pow(Math.random(), 1.8) * thickness;
+      const sx = Math.sin(phi) * Math.cos(theta);
+      const sy = Math.cos(phi);
+      const sz = Math.sin(phi) * Math.sin(theta);
+      return {
+        x: cx + sx * rx * scale,
+        y: cy + sy * ry * scale,
+        z: cz + sz * rz * scale,
+        nx: sx, ny: sy, nz: sz
+      };
+    }
+
+    function woolColorAt(ny) {
+      // Soft natural top-light shading so wool looks fluffy & 3D
+      const shade = Math.max(0, Math.min(1, ny * 0.5 + 0.52));
+      const c = new THREE.Color();
+      if (shade > 0.62) {
+        c.copy(PALETTE.woolCream).lerp(PALETTE.woolWhite, (shade - 0.62) * 2.0 + Math.random() * 0.25);
+      } else {
+        c.copy(PALETTE.woolWarm).lerp(PALETTE.woolCream, shade * 1.45);
+      }
+      const jitter = (Math.random() - 0.5) * 0.04;
+      c.offsetHSL(0, 0, jitter);
+      return c;
+    }
+
+    // 1a. Fluffy Wool Body Core (2,600 particles)
+    for (let i = 0; i < 2600; i++) {
+      const p = randomOnSphereShell(0, -0.15, -0.45, 2.05, 1.55, 2.38, 0.24);
+      addParticle(p.x, p.y, p.z, woolColorAt(p.ny), 1.35 + Math.random() * 0.9, 0.0, 0.26);
+    }
+
+    // 1b. Curly Wool Puffs covering body (3,200 particles — iconic lamb cloud silhouette!)
+    const woolPuffs = [
+      // Back & top spine
+      [0, 1.15, -0.1, 0.95], [0, 1.08, -1.25, 0.92], [0, 0.78, -2.18, 0.85],
+      [-0.95, 0.92, -0.45, 0.88], [0.95, 0.92, -0.45, 0.88],
+      [-0.92, 0.82, -1.55, 0.84], [0.92, 0.82, -1.55, 0.84],
+      // Left & right flanks
+      [-1.58, 0.08, 0.15, 0.90], [1.58, 0.08, 0.15, 0.90],
+      [-1.68, -0.05, -0.95, 0.92], [1.68, -0.05, -0.95, 0.92],
+      [-1.35, -0.22, -1.95, 0.82], [1.35, -0.22, -1.95, 0.82],
+      // Chest & front shoulders
+      [-0.88, 0.18, 1.18, 0.86], [0.88, 0.18, 1.18, 0.86],
+      [0, -0.22, 1.48, 0.92],
+      // Lower belly clouds
+      [-1.08, -0.92, -0.25, 0.82], [1.08, -0.92, -0.25, 0.82],
+      [-0.95, -0.96, -1.35, 0.78], [0.95, -0.96, -1.35, 0.78],
+      [0, -1.08, -0.78, 0.85]
+    ];
+    for (let i = 0; i < 3200; i++) {
+      const puff = woolPuffs[i % woolPuffs.length];
+      const p = randomOnSphereShell(puff[0], puff[1], puff[2], puff[3], puff[3] * 0.92, puff[3], 0.28);
+      addParticle(p.x, p.y, p.z, woolColorAt(p.ny * 0.7 + puff[1] * 0.28), 1.25 + Math.random() * 0.95, 0.02, 0.28);
+    }
+
+    // 1c. Cute Fluffy Tail at Back (320 particles)
+    for (let i = 0; i < 320; i++) {
+      const p = randomOnSphereShell(0, 0.18, -2.92, 0.56, 0.56, 0.52, 0.3);
+      addParticle(p.x, p.y, p.z, woolColorAt(p.ny * 0.8 + 0.25), 1.2 + Math.random() * 0.8, 0.05, 0.25);
+    }
+
+    // 1d. Warm Peach-Beige Rounded Head & Face (1,650 particles)
+    for (let i = 0; i < 1650; i++) {
+      const p = randomOnSphereShell(0, 0.92, 2.08, 1.18, 1.06, 1.02, 0.14);
+      const faceShade = Math.max(0, Math.min(1, p.nz * 0.45 + p.ny * 0.3 + 0.48));
+      const c = PALETTE.faceShade.clone().lerp(PALETTE.facePeach, faceShade);
+      addParticle(p.x, p.y, p.z, c, 1.25 + Math.random() * 0.65, 0.0, 0.24);
+    }
+
+    // 1e. Fluffy Forehead Hair Tuft / Wool Hat (760 particles)
+    const hairPuffs = [
+      [0, 1.88, 1.88, 0.68],
+      [-0.58, 1.76, 1.98, 0.52],
+      [0.58, 1.76, 1.98, 0.52],
+      [-0.86, 1.56, 1.78, 0.44],
+      [0.86, 1.56, 1.78, 0.44],
+      [0, 1.78, 1.38, 0.66],
+      [-0.48, 1.58, 1.32, 0.56],
+      [0.48, 1.58, 1.32, 0.56]
+    ];
+    for (let i = 0; i < 760; i++) {
+      const hp = hairPuffs[i % hairPuffs.length];
+      const p = randomOnSphereShell(hp[0], hp[1], hp[2], hp[3], hp[3] * 0.85, hp[3] * 0.9, 0.32);
+      addParticle(p.x, p.y, p.z, woolColorAt(p.ny * 0.7 + 0.42), 1.25 + Math.random() * 0.85, 0.02, 0.24);
+    }
+
+    // 1f. Two Adorable Floppy Ears (860 particles — beige outer + soft pink inner)
+    for (let i = 0; i < 860; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const isInner = Math.random() < 0.42;
+      const u = Math.random(); // 0 root -> 1 tip
+      const angle = Math.random() * Math.PI * 2;
+      const width = (0.34 + 0.14 * Math.sin(u * Math.PI)) * (isInner ? 0.68 : 1.0);
+      const thick = isInner ? 0.07 : 0.14;
+      const localX = u * 1.18 * side;
+      const localY = -u * 0.62 + Math.sin(angle) * width * 0.88;
+      const localZ = Math.cos(angle) * thick + (isInner ? 0.1 : 0) - u * 0.08;
+
+      const c = isInner
+        ? PALETTE.earPink.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.05)
+        : PALETTE.facePeach.clone().lerp(PALETTE.faceShade, u * 0.45);
+      addParticle(side * 1.04 + localX, 1.32 + localY, 1.98 + localZ, c, 1.15 + Math.random() * 0.55, 0.03, 0.24);
+    }
+
+    // 1g. Crisp Dark Espresso Eyes + Bright Specular Glints (300 particles)
+    for (let i = 0; i < 300; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const isGlint = i >= 244;
+      if (isGlint) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * 0.055;
+        addParticle(side * 0.46 + 0.06 + Math.cos(a) * r, 1.10 + 0.07 + Math.sin(a) * r, 3.16, PALETTE.eyeGlint, 1.15 + Math.random() * 0.35, 0.0, 0.18);
+      } else {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random());
+        const ex = side * 0.46 + Math.cos(a) * r * 0.17;
+        const ey = 1.08 + Math.sin(a) * r * 0.20;
+        const ez = 3.04 + Math.cos(r * 1.1) * 0.08;
+        addParticle(ex, ey, ez, PALETTE.eyeDark, 1.35 + Math.random() * 0.45, 0.0, 0.18);
+      }
+    }
+
+    // 1h. Soft Rosy Blush Cheeks (220 particles)
+    for (let i = 0; i < 220; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random());
+      const cx = side * 0.72 + Math.cos(a) * r * 0.22;
+      const cy = 0.74 + Math.sin(a) * r * 0.13;
+      const cz = 2.91 + (1 - r) * 0.06;
+      addParticle(cx, cy, cz, PALETTE.blushPink.clone().lerp(PALETTE.facePeach, r * 0.4), 1.2 + Math.random() * 0.45, 0.02, 0.2);
+    }
+
+    // 1i. Cute Pink Nose & Sweet Smiling Mouth (170 particles)
+    for (let i = 0; i < 170; i++) {
+      if (i < 80) {
+        // Tiny pink nose triangle/oval
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random());
+        addParticle(Math.cos(a) * r * 0.12, 0.77 + Math.sin(a) * r * 0.08, 3.12 + (1 - r) * 0.04, PALETTE.nosePink, 1.22 + Math.random() * 0.35, 0.0, 0.18);
+      } else {
+        // Gentle curved "w" smile
+        const side = i % 2 === 0 ? -1 : 1;
+        const t = Math.random(); // 0 center -> 1 cheek side
+        const sx = side * t * 0.22;
+        const sy = 0.65 - Math.sin(t * Math.PI) * 0.065;
+        addParticle(sx, sy, 3.09 - t * 0.04, PALETTE.smileDark, 0.95 + Math.random() * 0.3, 0.0, 0.18);
+      }
+    }
+
+    // 1j. Four Cute Little Legs & Dark Hooves (1,280 particles)
+    const legs = [
+      [-0.86, 0.88], [0.86, 0.88],
+      [-0.90, -1.48], [0.90, -1.48]
+    ];
+    for (let i = 0; i < 1280; i++) {
+      const leg = legs[i % 4];
+      const u = Math.random(); // 0 top -> 1 hoof bottom
+      const y = -1.28 - u * 1.48;
+      const a = Math.random() * Math.PI * 2;
+      const isHoof = y < -2.38;
+      const rad = (isHoof ? 0.36 : (0.40 - u * 0.07)) * (0.85 + Math.random() * 0.2);
+      const x = leg[0] + Math.cos(a) * rad;
+      const z = leg[1] + Math.sin(a) * rad;
+      const c = isHoof
+        ? PALETTE.hoofDark.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.03)
+        : PALETTE.faceShade.clone().lerp(PALETTE.facePeach, 0.45 - u * 0.25);
+      addParticle(x, y, z, c, 1.2 + Math.random() * 0.55, 0.04, 0.26);
+    }
+
+    // 1k. Festive Champagne-Gold Collar / Scarf + Tiny Bell (680 particles)
+    for (let i = 0; i < 680; i++) {
+      if (i < 540) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 1.08 + (Math.random() - 0.5) * 0.16;
+        const x = Math.cos(a) * r;
+        const y = 0.05 + (Math.random() - 0.5) * 0.22 - Math.sin(a) * 0.08;
+        const z = 1.56 + Math.sin(a) * r * 0.72;
+        const isStripe = Math.sin(a * 6.0) > 0.35;
+        const c = isStripe ? PALETTE.goldLight : PALETTE.gold.clone().lerp(PALETTE.goldRich, Math.random() * 0.45);
+        addParticle(x, y, z, c, 1.15 + Math.random() * 0.5, 0.06, 0.24);
+      } else {
+        // Little round golden bell hanging in front
+        const p = randomOnSphereShell(0, -0.34, 2.38, 0.24, 0.24, 0.24, 0.22);
+        addParticle(p.x, p.y, p.z, p.ny > 0.2 ? PALETTE.goldLight : PALETTE.gold, 1.2 + Math.random() * 0.4, 0.06, 0.24);
+      }
+    }
+
+    // 1l. Adorable Tilted Mini Golden Crown on Lamb's Head (520 particles)
+    for (let i = 0; i < 520; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const crownR = 0.52;
+      const spike = Math.pow(Math.max(0, Math.cos(a * 5.0 * 0.5)), 2.0);
+      const isGem = i >= 475;
+      if (isGem) {
+        const peakIdx = i % 5;
+        const pa = (peakIdx / 5) * Math.PI * 2;
+        const lx = Math.cos(pa) * crownR;
+        const ly = 0.52;
+        const lz = Math.sin(pa) * crownR;
+        // Tilt crown slightly to the right
+        const tx = lx * 0.96 + ly * 0.28 + 0.24;
+        const ty = -lx * 0.28 + ly * 0.96 + 2.28;
+        const tz = lz + 1.88;
+        addParticle(tx, ty, tz, PALETTE.cyanBright, 1.45 + Math.random() * 0.4, 0.08, 0.22);
+      } else {
+        const h = Math.random() * (0.26 + spike * 0.26);
+        const lx = Math.cos(a) * crownR * (1 + h * 0.28);
+        const ly = h;
+        const lz = Math.sin(a) * crownR * (1 + h * 0.28);
+        const tx = lx * 0.96 + ly * 0.28 + 0.24;
+        const ty = -lx * 0.28 + ly * 0.96 + 2.28;
+        const tz = lz + 1.88;
+        const c = h > 0.34 ? PALETTE.goldLight : PALETTE.gold.clone().lerp(PALETTE.goldRich, Math.random() * 0.4);
+        addParticle(tx, ty, tz, c, 1.15 + Math.random() * 0.45, 0.08, 0.22);
+      }
+    }
+
+    // 1m. Gentle Surrounding Stardust Frame (fill remaining up to 13,500)
+    while (pIdx < SCULPTURE_COUNT) {
+      const a = Math.random() * Math.PI * 2;
+      const p = Math.acos(2 * Math.random() - 1);
+      const r = 4.9 + Math.random() * 2.4;
+      const x = Math.sin(p) * Math.cos(a) * r * 1.15;
+      const y = Math.cos(p) * r * 0.78 + 0.15;
+      const z = Math.sin(p) * Math.sin(a) * r * 0.95;
+      const c = Math.random() < 0.55 ? PALETTE.goldLight : PALETTE.cyan;
+      addParticle(x, y, z, c, 0.65 + Math.random() * 0.75, 0.12, 0.3);
     }
 
     scGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -993,11 +1109,13 @@
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
     };
 
+    // Use NormalBlending + depthWrite so wool, peach face, dark eyes, cheeks & hooves stay crisp with ZERO overexposure
     const scMat = new THREE.ShaderMaterial({
       uniforms: scUniforms,
       transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      depthTest: true,
+      depthWrite: true,
+      blending: THREE.NormalBlending,
       vertexShader: `
         uniform float uTime;
         uniform float uMorph;
@@ -1017,35 +1135,32 @@
         }
 
         void main() {
-          float localT = clamp((uMorph - aDelay * 0.55) / (1.0 - aDelay * 0.55), 0.0, 1.0);
+          float localT = clamp((uMorph - aDelay * 0.52) / (1.0 - aDelay * 0.52), 0.0, 1.0);
           float e = easeInOutCubic(localT);
 
           vec3 pos = mix(aScattered, position, e);
 
           // Graceful swirl while morphing
-          float swirl = sin(e * 3.14159265) * 1.35;
+          float swirl = sin(e * 3.14159265) * 1.25;
           float cs = cos(swirl);
           float sn = sin(swirl);
           pos.xz = vec2(pos.x * cs - pos.z * sn, pos.x * sn + pos.z * cs);
 
-          // Gentle floating breathing
-          float floatAmp = mix(0.28, 0.032, e);
-          pos.y += sin(uTime * 1.15 + aSeed) * floatAmp;
-          pos.x += cos(uTime * 0.78 + aSeed * 0.7) * floatAmp * 0.4;
+          // Gentle breathing motion
+          float floatAmp = mix(0.24, 0.025, e);
+          pos.y += sin(uTime * 1.15 + aSeed * 0.35) * floatAmp;
+          pos.x += cos(uTime * 0.78 + aSeed * 0.25) * floatAmp * 0.35;
 
           vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
           gl_Position = projectionMatrix * mvPosition;
 
-          // Subtle shimmering wave sweeping horizontally across "2027"
-          float wave = 0.5 + 0.5 * sin(pos.x * 0.75 - uTime * 2.1 + aSeed * 0.18);
-          float twinkle = 0.65 + 0.35 * sin(uTime * 2.7 + aSeed * 3.1);
-          float sparkle = pow(max(twinkle, 0.0001), 2.0) * 0.32 + wave * 0.24;
-
-          vColor = aColor * (0.9 + sparkle * 0.58);
-          vAlpha = mix(0.68, 0.94, e) * (0.62 + 0.38 * twinkle);
+          // Very subtle shimmer (never washes out dark eyes or cream wool)
+          float twinkle = 0.88 + 0.12 * sin(uTime * 2.1 + aSeed * 2.4);
+          vColor = aColor * (0.94 + 0.10 * twinkle);
+          vAlpha = mix(0.68, 0.96, e);
 
           float dist = max(-mvPosition.z, 1.5);
-          gl_PointSize = aSize * (162.0 / dist) * uPixelRatio * (0.86 + 0.32 * twinkle);
+          gl_PointSize = aSize * (78.0 / dist) * uPixelRatio;
         }
       `,
       fragmentShader: `
@@ -1055,14 +1170,13 @@
         void main() {
           vec2 uv = gl_PointCoord - vec2(0.5);
           float d = length(uv);
-          if (d > 0.5) discard;
+          if (d > 0.48) discard;
 
-          float core = smoothstep(0.5, 0.0, d);
-          float glow = pow(max(core, 0.0001), 2.35);
-          float hotCenter = smoothstep(0.18, 0.0, d) * 0.62;
+          float disc = smoothstep(0.48, 0.18, d);
+          float alpha = disc * vAlpha;
+          if (alpha < 0.08) discard;
 
-          vec3 col = vColor + vec3(hotCenter * 0.52);
-          gl_FragColor = vec4(col, (glow + hotCenter * 0.48) * vAlpha);
+          gl_FragColor = vec4(vColor, alpha);
         }
       `
     });
@@ -1071,48 +1185,31 @@
     sculptureGroup.add(scPoints);
 
     // ---------------------------------------------------------------------
-    // 2. Radiant Burst Crown (Top Starburst Above "2027")
+    // 2. Delicate Overhead Star Halo (Refined, Low-Glow Accent)
     // ---------------------------------------------------------------------
     const crownGroup = new THREE.Group();
-    crownGroup.position.set(0, 3.85, -0.15);
+    crownGroup.position.set(0, 4.1, -0.4);
     sculptureGroup.add(crownGroup);
 
     const crownGeo = new THREE.BufferGeometry();
-    const crownCount = 340;
+    const crownCount = 160;
     const crownPos = new Float32Array(crownCount * 3);
     const crownCol = new Float32Array(crownCount * 3);
     const crownSize = new Float32Array(crownCount);
 
     for (let i = 0; i < crownCount; i++) {
       const i3 = i * 3;
-      const isRay = i < 210;
-      let sx = 0, sy = 0, sz = 0;
-      if (isRay) {
-        const axis = i % 3;
-        const r = Math.pow(Math.random(), 1.4) * 1.48 * (Math.random() < 0.5 ? 1 : -1);
-        const jitter = (Math.random() - 0.5) * 0.075;
-        if (axis === 0) { sx = r * 1.15; sy = jitter; sz = jitter; }
-        else if (axis === 1) { sx = jitter; sy = r * 0.95; sz = jitter; }
-        else { sx = jitter; sy = jitter; sz = r * 0.9; }
-      } else {
-        const a = Math.random() * Math.PI * 2;
-        const p = Math.acos(2 * Math.random() - 1);
-        const r = Math.pow(Math.random(), 1.55) * 0.5;
-        sx = Math.sin(p) * Math.cos(a) * r;
-        sy = Math.cos(p) * r;
-        sz = Math.sin(p) * Math.sin(a) * r;
-      }
-      crownPos[i3] = sx;
-      crownPos[i3 + 1] = sy;
-      crownPos[i3 + 2] = sz;
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.6 + Math.random() * 1.6;
+      crownPos[i3] = Math.cos(a) * r;
+      crownPos[i3 + 1] = (Math.random() - 0.5) * 0.35;
+      crownPos[i3 + 2] = Math.sin(a) * r * 0.85;
 
-      const c = Math.random() < 0.65
-        ? PALETTE.warmWhite.clone().lerp(PALETTE.gold, 0.35)
-        : PALETTE.cyanBright.clone().lerp(PALETTE.cyan, 0.45);
+      const c = Math.random() < 0.62 ? PALETTE.gold : PALETTE.cyan;
       crownCol[i3] = c.r;
       crownCol[i3 + 1] = c.g;
       crownCol[i3 + 2] = c.b;
-      crownSize[i] = isRay ? (1.2 + Math.random() * 1.8) : (2.2 + Math.random() * 2.5);
+      crownSize[i] = 0.9 + Math.random() * 1.25;
     }
 
     crownGeo.setAttribute('position', new THREE.BufferAttribute(crownPos, 3));
@@ -1138,8 +1235,8 @@
           vColor = aColor;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          float pulse = 0.88 + 0.18 * sin(uTime * 3.1);
-          gl_PointSize = aSize * (205.0 / max(-mv.z, 1.5)) * uPixelRatio * pulse;
+          float pulse = 0.88 + 0.14 * sin(uTime * 2.6);
+          gl_PointSize = aSize * (88.0 / max(-mv.z, 1.5)) * uPixelRatio * pulse;
         }
       `,
       fragmentShader: `
@@ -1150,21 +1247,21 @@
           float d = length(uv);
           if (d > 0.5) discard;
           float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.5);
-          gl_FragColor = vec4(vColor + vec3(0.32), glow * uOpacity);
+          gl_FragColor = vec4(vColor, glow * uOpacity);
         }
       `
     });
     crownGroup.add(new THREE.Points(crownGeo, crownMat));
 
     // ---------------------------------------------------------------------
-    // 3. Orbiting Countdown Rings (Tilted Clock-Dial Rings)
+    // 3. Orbiting Countdown Rings (Under Lamb's Hooves, Subtle & Crisp)
     // ---------------------------------------------------------------------
     const ringGroup = new THREE.Group();
-    ringGroup.position.set(0, -1.9, -0.3);
+    ringGroup.position.set(0, -2.85, -0.35);
     sculptureGroup.add(ringGroup);
 
     const ringGeo = new THREE.BufferGeometry();
-    const ringCount = 1500;
+    const ringCount = 1200;
     const ringPos = new Float32Array(ringCount * 3);
     const ringCol = new Float32Array(ringCount * 3);
     const ringSize = new Float32Array(ringCount);
@@ -1172,23 +1269,20 @@
     for (let i = 0; i < ringCount; i++) {
       const i3 = i * 3;
       const band = i % 3;
-      const baseR = band === 0 ? 4.9 : (band === 1 ? 6.5 : 8.1);
-      // Slight clock-tick density variation on outer ring
+      const baseR = band === 0 ? 3.55 : (band === 1 ? 4.85 : 6.15);
       const tickAngle = band === 2
-        ? (Math.floor(Math.random() * 12) / 12) * Math.PI * 2 + (Math.random() - 0.5) * (Math.random() < 0.4 ? 0.06 : 0.45)
+        ? (Math.floor(Math.random() * 12) / 12) * Math.PI * 2 + (Math.random() - 0.5) * (Math.random() < 0.45 ? 0.05 : 0.4)
         : Math.random() * Math.PI * 2;
-      const r = baseR + (Math.random() - 0.5) * (band === 1 ? 0.55 : 0.38);
+      const r = baseR + (Math.random() - 0.5) * 0.32;
       ringPos[i3] = Math.cos(tickAngle) * r;
-      ringPos[i3 + 1] = (Math.random() - 0.5) * 0.22 + (band === 1 ? Math.sin(tickAngle * 2.0) * 0.3 : 0);
-      ringPos[i3 + 2] = Math.sin(tickAngle) * r * 0.88;
+      ringPos[i3 + 1] = (Math.random() - 0.5) * 0.14;
+      ringPos[i3 + 2] = Math.sin(tickAngle) * r * 0.92;
 
-      const c = band === 0
-        ? PALETTE.gold.clone().lerp(PALETTE.warmWhite, Math.random() * 0.45)
-        : (band === 1 ? PALETTE.cyan : PALETTE.goldLight.clone().lerp(PALETTE.cyanBright, 0.35));
+      const c = band === 0 ? PALETTE.gold : (band === 1 ? PALETTE.cyan : PALETTE.goldLight);
       ringCol[i3] = c.r;
       ringCol[i3 + 1] = c.g;
       ringCol[i3 + 2] = c.b;
-      ringSize[i] = 0.8 + Math.random() * 1.45;
+      ringSize[i] = 0.75 + Math.random() * 1.1;
     }
 
     ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
@@ -1198,7 +1292,7 @@
     const ringMat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
-        uOpacity: { value: 0.22 },
+        uOpacity: { value: 0.14 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
       },
       transparent: true,
@@ -1213,7 +1307,7 @@
           vColor = aColor;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = aSize * (135.0 / max(-mv.z, 1.5)) * uPixelRatio;
+          gl_PointSize = aSize * (72.0 / max(-mv.z, 1.5)) * uPixelRatio;
         }
       `,
       fragmentShader: `
@@ -1232,10 +1326,10 @@
     ringGroup.add(ringPoints);
 
     // ---------------------------------------------------------------------
-    // 4. Deep Space Stars & Rising Golden Champagne Sparks
+    // 4. Deep Space Stars & Rising Golden Champagne Sparks (Toned Down)
     // ---------------------------------------------------------------------
     const bgStarsGeo = new THREE.BufferGeometry();
-    const bgStarCount = 1600;
+    const bgStarCount = 1500;
     const bgPos = new Float32Array(bgStarCount * 3);
     const bgCol = new Float32Array(bgStarCount * 3);
     const bgSize = new Float32Array(bgStarCount);
@@ -1254,7 +1348,7 @@
       bgCol[i3] = c.r;
       bgCol[i3 + 1] = c.g;
       bgCol[i3 + 2] = c.b;
-      bgSize[i] = 0.7 + Math.random() * 1.9;
+      bgSize[i] = 0.65 + Math.random() * 1.4;
       bgSeed[i] = Math.random() * 80.0;
     }
 
@@ -1281,10 +1375,10 @@
         varying float vAlpha;
         void main() {
           vColor = aColor;
-          vAlpha = 0.3 + 0.55 * (0.5 + 0.5 * sin(uTime * 1.4 + aSeed));
+          vAlpha = 0.18 + 0.34 * (0.5 + 0.5 * sin(uTime * 1.4 + aSeed));
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = aSize * (150.0 / max(-mv.z, 1.0)) * uPixelRatio;
+          gl_PointSize = aSize * (84.0 / max(-mv.z, 1.0)) * uPixelRatio;
         }
       `,
       fragmentShader: `
@@ -1294,15 +1388,15 @@
           vec2 uv = gl_PointCoord - vec2(0.5);
           float d = length(uv);
           if (d > 0.5) discard;
-          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.2);
+          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.3);
           gl_FragColor = vec4(vColor, glow * vAlpha);
         }
       `
     });
     scene.add(new THREE.Points(bgStarsGeo, bgStarsMat));
 
-    // Gently rising golden champagne sparks / confetti
-    const sparkCount = 720;
+    // Gently rising golden champagne sparks
+    const sparkCount = 560;
     const sparkGeo = new THREE.BufferGeometry();
     const sparkPos = new Float32Array(sparkCount * 3);
     const sparkCol = new Float32Array(sparkCount * 3);
@@ -1315,13 +1409,11 @@
       sparkPos[i3] = (Math.random() - 0.5) * 34;
       sparkPos[i3 + 1] = (Math.random() - 0.5) * 26;
       sparkPos[i3 + 2] = (Math.random() - 0.5) * 32;
-      sparkVel[i] = 0.65 + Math.random() * 1.35;
+      sparkVel[i] = 0.6 + Math.random() * 1.15;
       sparkSeed[i] = Math.random() * Math.PI * 2;
-      sparkSize[i] = 1.05 + Math.random() * 2.1;
+      sparkSize[i] = 0.8 + Math.random() * 1.4;
 
-      const c = Math.random() < 0.72
-        ? PALETTE.gold.clone().lerp(PALETTE.warmWhite, Math.random() * 0.55)
-        : PALETTE.cyanBright.clone().lerp(PALETTE.cyan, Math.random() * 0.5);
+      const c = Math.random() < 0.72 ? PALETTE.gold : PALETTE.cyan;
       sparkCol[i3] = c.r;
       sparkCol[i3 + 1] = c.g;
       sparkCol[i3 + 2] = c.b;
@@ -1347,7 +1439,7 @@
           vColor = aColor;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = aSize * (130.0 / max(-mv.z, 2.0)) * uPixelRatio;
+          gl_PointSize = aSize * (72.0 / max(-mv.z, 2.0)) * uPixelRatio;
         }
       `,
       fragmentShader: `
@@ -1356,8 +1448,8 @@
           vec2 uv = gl_PointCoord - vec2(0.5);
           float d = length(uv);
           if (d > 0.5) discard;
-          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.1);
-          gl_FragColor = vec4(vColor, glow * 0.76);
+          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.2);
+          gl_FragColor = vec4(vColor, glow * 0.42);
         }
       `
     });
@@ -1398,7 +1490,7 @@
           vLife = max(aLife, 0.0);
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = aSize * vLife * (195.0 / max(-mv.z, 1.5)) * uPixelRatio;
+          gl_PointSize = aSize * vLife * (92.0 / max(-mv.z, 1.5)) * uPixelRatio;
         }
       `,
       fragmentShader: `
@@ -1409,8 +1501,8 @@
           vec2 uv = gl_PointCoord - vec2(0.5);
           float d = length(uv);
           if (d > 0.5) discard;
-          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.2);
-          gl_FragColor = vec4(vColor + vec3(0.28), glow * vLife * 0.96);
+          float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.3);
+          gl_FragColor = vec4(vColor + vec3(0.12), glow * vLife * 0.62);
         }
       `
     });
@@ -1632,7 +1724,7 @@
     btnMorph.addEventListener('click', () => {
       if (morphTarget > 0.5) {
         morphTarget = 0.0;
-        morphLabel.textContent = `聚拢 ${CONFIG.year}`;
+        morphLabel.textContent = '唤回小羊';
         morphIcon.textContent = '✦';
         btnMorph.classList.remove('active');
       } else {
@@ -1641,7 +1733,7 @@
         morphIcon.textContent = '✧';
         btnMorph.classList.add('active');
         orbit.targetYaw = 0.0;
-        spawnStardustBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 48, true);
+        spawnStardustBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 42, true);
       }
     });
 
@@ -1690,18 +1782,17 @@
       scUniforms.uMorph.value = morphProgress;
       scUniforms.uTime.value = elapsed;
 
-      // Radiant burst crown fades in as "2027" coalesces
-      const crownAlpha = Math.max(0, (morphProgress - 0.52) / 0.48);
+      // Delicate overhead star halo fades in softly as the lamb coalesces
+      const crownAlpha = Math.max(0, (morphProgress - 0.52) / 0.48) * 0.42;
       crownMat.uniforms.uOpacity.value = crownAlpha;
       crownMat.uniforms.uTime.value = elapsed;
-      crownGroup.rotation.y = elapsed * 0.46;
-      crownGroup.rotation.z = Math.sin(elapsed * 0.55) * 0.14;
-      crownGroup.scale.setScalar(0.58 + 0.42 * crownAlpha);
+      crownGroup.rotation.y = elapsed * 0.34;
+      crownGroup.scale.setScalar(0.75 + 0.25 * (crownAlpha / 0.42 || 0));
 
-      // Orbiting countdown rings rotate smoothly
-      ringPoints.rotation.y = -elapsed * 0.16;
-      ringGroup.rotation.x = 0.28 + Math.sin(elapsed * 0.35) * 0.04;
-      ringMat.uniforms.uOpacity.value = 0.16 + 0.46 * morphProgress;
+      // Orbiting countdown rings rotate smoothly under the lamb
+      ringPoints.rotation.y = -elapsed * 0.14;
+      ringGroup.rotation.x = 0.06 + Math.sin(elapsed * 0.35) * 0.025;
+      ringMat.uniforms.uOpacity.value = 0.08 + 0.24 * morphProgress;
 
       // Background stars twinkle
       bgStarsMat.uniforms.uTime.value = elapsed;
@@ -1750,10 +1841,10 @@
         burstGeo.attributes.aLife.needsUpdate = true;
       }
 
-      // Gentle camera sway so 3D "2027" always stays readable while showcasing depth
+      // Gentle camera sway so the cute 3D lamb's face stays readable while showcasing depth
       if (orbit.autoRotate) {
         if (hasStarted && morphTarget > 0.5) {
-          orbit.targetYaw = Math.sin(elapsed * 0.28) * 0.34;
+          orbit.targetYaw = Math.sin(elapsed * 0.32) * 0.42;
         } else {
           orbit.targetYaw += dt * 0.09;
         }
@@ -1762,14 +1853,14 @@
       orbit.pitch += (orbit.targetPitch - orbit.pitch) * Math.min(1, dt * 4.8);
       orbit.distance += (orbit.targetDistance - orbit.distance) * Math.min(1, dt * 4.8);
 
-      const camY = 0.5 + Math.sin(orbit.pitch) * orbit.distance;
+      const camY = 0.55 + Math.sin(orbit.pitch) * orbit.distance;
       const horizDist = Math.cos(orbit.pitch) * orbit.distance;
       camera.position.set(
         Math.sin(orbit.yaw) * horizDist,
         camY,
         Math.cos(orbit.yaw) * horizDist
       );
-      camera.lookAt(0, hasStarted ? 0.15 : 0.0, 0);
+      camera.lookAt(0, hasStarted ? -0.1 : 0.0, 0.2);
 
       renderer.render(scene, camera);
     }

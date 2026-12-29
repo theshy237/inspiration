@@ -66,11 +66,11 @@
       z-index: 2;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 40%, rgba(255, 118, 68, 0.14), transparent 46%),
-        radial-gradient(circle at 20% 22%, rgba(224, 36, 58, 0.12), transparent 42%),
-        radial-gradient(circle at 82% 26%, rgba(255, 184, 198, 0.08), transparent 40%),
-        radial-gradient(circle at 50% 88%, rgba(255, 159, 67, 0.10), transparent 48%),
-        radial-gradient(ellipse at 50% 50%, transparent 54%, rgba(10, 2, 5, 0.62) 100%);
+        radial-gradient(circle at 50% 42%, rgba(255, 108, 62, 0.08), transparent 44%),
+        radial-gradient(circle at 20% 22%, rgba(224, 36, 58, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 26%, rgba(255, 184, 198, 0.05), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(255, 159, 67, 0.06), transparent 48%),
+        radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(10, 2, 5, 0.68) 100%);
     }
 
     /* Opening splash layer */
@@ -817,16 +817,16 @@
       let hasStarted = false;
       let hasInteracted = false;
 
-      // Color palette: 绯红鎏金 (Crimson, Lantern Gold, Warm Amber, Peach Blossom Pink)
+      // Color palette: 绯红鎏金 (Deep Velvet Crimson, Warm Lantern Gold, Rich Amber, Peach Blossom Pink)
       const PALETTE = {
-        crimsonBright: new THREE.Color('#ff4757'),
-        crimsonDeep: new THREE.Color('#e0243a'),
-        crimsonDark: new THREE.Color('#b81428'),
-        gold: new THREE.Color('#ffd166'),
-        goldBright: new THREE.Color('#ffe599'),
-        amber: new THREE.Color('#ff9f43'),
-        peach: new THREE.Color('#ffb8c6'),
-        cream: new THREE.Color('#fff4e2')
+        crimsonBright: new THREE.Color('#ee3046'),
+        crimsonDeep: new THREE.Color('#c8192e'),
+        crimsonDark: new THREE.Color('#960f20'),
+        gold: new THREE.Color('#f7c04a'),
+        goldBright: new THREE.Color('#ffda7a'),
+        amber: new THREE.Color('#e8832a'),
+        peach: new THREE.Color('#f2a0b2'),
+        cream: new THREE.Color('#ffe9c2')
       };
 
       // ---------------------------------------------------------------------
@@ -878,14 +878,14 @@
           // Candlelit gradient: warm amber-crimson near equator, deep crimson near top/bottom
           const eqGlow = Math.max(0, 1.0 - Math.abs(v) * 1.15);
           const rnd = Math.random();
-          if (rnd < 0.52) {
-            color.copy(PALETTE.crimsonBright).lerp(PALETTE.amber, eqGlow * 0.36);
-          } else if (rnd < 0.85) {
-            color.copy(PALETTE.crimsonDeep).lerp(PALETTE.crimsonBright, eqGlow * 0.42);
+          if (rnd < 0.56) {
+            color.copy(PALETTE.crimsonBright).lerp(PALETTE.amber, eqGlow * 0.24);
+          } else if (rnd < 0.88) {
+            color.copy(PALETTE.crimsonDeep).lerp(PALETTE.crimsonBright, eqGlow * 0.32);
           } else {
-            color.copy(PALETTE.amber).lerp(PALETTE.gold, 0.25 + eqGlow * 0.45);
+            color.copy(PALETTE.crimsonDark).lerp(PALETTE.amber, 0.18 + eqGlow * 0.30);
           }
-          size = 0.88 + Math.random() * 1.48;
+          size = 0.80 + Math.random() * 1.25;
         } else if (i < 7400) {
           // B. 12 gleaming gilded palace lantern ribs (灯笼金棱骨架)
           const ribIdx = i % RIB_COUNT;
@@ -915,8 +915,8 @@
           z = Math.sin(phi) * Math.sin(a) * r;
 
           const centerMix = 1.0 - Math.min(r / 1.55, 1.0);
-          color.copy(PALETTE.amber).lerp(PALETTE.cream, Math.pow(centerMix, 1.1) * 0.85);
-          size = 1.35 + Math.random() * 2.1;
+          color.copy(PALETTE.amber).lerp(PALETTE.goldBright, Math.pow(centerMix, 1.2) * 0.68);
+          size = 0.95 + Math.random() * 1.35;
         } else if (i < 10400) {
           // D. Ornate golden top & bottom caps + top hanging cord
           const part = Math.random();
@@ -1113,14 +1113,14 @@
 
             // Warm candle flicker & shimmer wave rising up the lantern
             float wave = 0.5 + 0.5 * sin(pos.y * 0.85 - uTime * 2.1 + aSeed * 0.2);
-            float twinkle = 0.64 + 0.36 * sin(uTime * 2.4 + aSeed * 2.9);
-            float sparkle = pow(max(twinkle, 0.0001), 2.0) * 0.32 + wave * 0.22;
+            float twinkle = 0.68 + 0.32 * sin(uTime * 2.4 + aSeed * 2.9);
+            float sparkle = pow(max(twinkle, 0.0001), 2.0) * 0.16 + wave * 0.10;
 
-            vColor = aColor * (0.9 + sparkle * 0.58);
-            vAlpha = mix(0.68, 0.90, e) * (0.60 + 0.40 * twinkle);
+            vColor = aColor * (0.78 + sparkle * 0.34);
+            vAlpha = mix(0.36, 0.52, e) * (0.72 + 0.28 * twinkle);
 
             float dist = max(-mvPosition.z, 1.5);
-            gl_PointSize = aSize * (162.0 / dist) * uPixelRatio * (0.86 + 0.32 * twinkle);
+            gl_PointSize = aSize * (78.0 / dist) * uPixelRatio * (0.90 + 0.16 * twinkle);
           }
         `,
         fragmentShader: `
@@ -1133,11 +1133,11 @@
             if (d > 0.5) discard;
 
             float core = smoothstep(0.5, 0.0, d);
-            float glow = pow(max(core, 0.0001), 2.4);
-            float hotCenter = smoothstep(0.16, 0.0, d) * 0.62;
+            float glow = pow(max(core, 0.0001), 2.1);
+            float hotCenter = smoothstep(0.18, 0.0, d) * 0.16;
 
-            vec3 col = vColor + vec3(hotCenter * 0.55, hotCenter * 0.42, hotCenter * 0.22);
-            gl_FragColor = vec4(col, (glow + hotCenter * 0.48) * vAlpha);
+            vec3 col = vColor + vec3(hotCenter * 0.16, hotCenter * 0.11, hotCenter * 0.04);
+            gl_FragColor = vec4(col, (glow * 0.85 + hotCenter * 0.28) * vAlpha);
           }
         `
       });
@@ -1211,8 +1211,8 @@
             vColor = aColor;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            float pulse = 0.88 + 0.18 * sin(uTime * 2.8);
-            gl_PointSize = aSize * (195.0 / max(-mv.z, 1.5)) * uPixelRatio * pulse;
+            float pulse = 0.90 + 0.12 * sin(uTime * 2.8);
+            gl_PointSize = aSize * (92.0 / max(-mv.z, 1.5)) * uPixelRatio * pulse;
           }
         `,
         fragmentShader: `
@@ -1222,8 +1222,8 @@
             vec2 uv = gl_PointCoord - vec2(0.5);
             float d = length(uv);
             if (d > 0.5) discard;
-            float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.6);
-            gl_FragColor = vec4(vColor + vec3(0.32, 0.24, 0.10), glow * uOpacity);
+            float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.4);
+            gl_FragColor = vec4(vColor + vec3(0.12, 0.08, 0.02), glow * uOpacity * 0.68);
           }
         `
       });
@@ -1276,7 +1276,7 @@
             vColor = aColor;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = aSize * (135.0 / max(-mv.z, 1.5)) * uPixelRatio;
+            gl_PointSize = aSize * (72.0 / max(-mv.z, 1.5)) * uPixelRatio;
           }
         `,
         fragmentShader: `
@@ -1344,10 +1344,10 @@
           varying float vAlpha;
           void main() {
             vColor = aColor;
-            vAlpha = 0.28 + 0.52 * (0.5 + 0.5 * sin(uTime * 1.35 + aSeed));
+            vAlpha = 0.18 + 0.34 * (0.5 + 0.5 * sin(uTime * 1.35 + aSeed));
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = aSize * (150.0 / max(-mv.z, 1.0)) * uPixelRatio;
+            gl_PointSize = aSize * (88.0 / max(-mv.z, 1.0)) * uPixelRatio;
           }
         `,
         fragmentShader: `
@@ -1409,7 +1409,7 @@
             vColor = aColor;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = aSize * (135.0 / max(-mv.z, 2.0)) * uPixelRatio;
+            gl_PointSize = aSize * (76.0 / max(-mv.z, 2.0)) * uPixelRatio;
           }
         `,
         fragmentShader: `
@@ -1419,7 +1419,7 @@
             float d = length(uv);
             if (d > 0.5) discard;
             float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.0);
-            gl_FragColor = vec4(vColor, glow * 0.72);
+            gl_FragColor = vec4(vColor, glow * 0.48);
           }
         `
       });
@@ -1461,7 +1461,7 @@
             vLife = max(aLife, 0.0);
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = aSize * vLife * (195.0 / max(-mv.z, 1.5)) * uPixelRatio;
+            gl_PointSize = aSize * vLife * (98.0 / max(-mv.z, 1.5)) * uPixelRatio;
           }
         `,
         fragmentShader: `
@@ -1473,7 +1473,7 @@
             float d = length(uv);
             if (d > 0.5) discard;
             float glow = pow(max(1.0 - d * 2.0, 0.0001), 2.2);
-            gl_FragColor = vec4(vColor + vec3(0.28, 0.16, 0.08), glow * vLife * 0.95);
+            gl_FragColor = vec4(vColor + vec3(0.12, 0.07, 0.02), glow * vLife * 0.62);
           }
         `
       });
@@ -1753,7 +1753,7 @@
         lanternUniforms.uTime.value = elapsed;
 
         // Top starlight finial fades in smoothly as the lantern coalesces
-        const crownAlpha = Math.max(0, (morphProgress - 0.52) / 0.48);
+        const crownAlpha = Math.max(0, (morphProgress - 0.52) / 0.48) * 0.72;
         crownMat.uniforms.uOpacity.value = crownAlpha;
         crownMat.uniforms.uTime.value = elapsed;
         crownGroup.rotation.y = elapsed * 0.45;
@@ -1761,7 +1761,7 @@
 
         // Base auspicious halo rings rotate gently
         ringPoints.rotation.y = -elapsed * 0.14;
-        ringMat.uniforms.uOpacity.value = 0.14 + 0.46 * morphProgress;
+        ringMat.uniforms.uOpacity.value = 0.10 + 0.26 * morphProgress;
 
         // Background stars subtle twinkle
         bgStarsMat.uniforms.uTime.value = elapsed;
